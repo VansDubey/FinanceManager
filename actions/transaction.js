@@ -230,7 +230,16 @@ export async function getUserTransactions(query = {}) {
 // Scan Receipt
 export async function scanReceipt(file) {
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error("GEMINI_API_KEY is not configured");
+    }
+
+    const model = genAI.getGenerativeModel({
+      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+      generationConfig: {
+        responseMimeType: "application/json",
+      },
+    });
 
     // Convert File to ArrayBuffer
     const arrayBuffer = await file.arrayBuffer();
@@ -254,7 +263,7 @@ export async function scanReceipt(file) {
         "category": "string"
       }
 
-      If its not a recipt, return an empty object
+      If it is not a receipt, return an empty object.
     `;
 
     const result = await model.generateContent([
@@ -269,16 +278,26 @@ export async function scanReceipt(file) {
 
     const response = await result.response;
     const text = response.text();
-    const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
+    const cleanedText = text.replace(/```(?:json)?\n?/g, "").replace(/```/g, "").trim();
 
     try {
       const data = JSON.parse(cleanedText);
+      if (!data.amount || !data.date || !data.category) {
+        throw new Error("The uploaded image does not appear to be a valid receipt");
+      }
+
+      const amount = Number(data.amount);
+      const date = new Date(data.date);
+      if (!Number.isFinite(amount) || amount <= 0 || Number.isNaN(date.getTime())) {
+        throw new Error("The receipt amount or date could not be read");
+      }
+
       return {
-        amount: parseFloat(data.amount),
-        date: new Date(data.date),
-        description: data.description,
+        amount,
+        date,
+        description: data.description || data.merchantName || "Receipt purchase",
         category: data.category,
-        merchantName: data.merchantName,
+        merchantName: data.merchantName || "",
       };
     } catch (parseError) {
       console.error("Error parsing JSON response:", parseError);
@@ -286,7 +305,10 @@ export async function scanReceipt(file) {
     }
   } catch (error) {
     console.error("Error scanning receipt:", error);
-    throw new Error("Failed to scan receipt");
+    if (error?.status === 404) {
+      throw new Error("The configured Gemini model is unavailable. Set GEMINI_MODEL to a supported model.");
+    }
+    throw new Error(error?.message || "Failed to scan receipt");
   }
 }
 

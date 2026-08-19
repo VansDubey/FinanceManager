@@ -30,7 +30,7 @@ export function ReceiptScanner({ onScanComplete }) {
       onScanComplete(scannedData);
       toast.success("Receipt scanned successfully");
     }
-  }, [scanReceiptLoading, scannedData]);
+  }, [onScanComplete, scanReceiptLoading, scannedData]);
 
   return (
     <div className="flex items-center gap-4">
@@ -43,6 +43,7 @@ export function ReceiptScanner({ onScanComplete }) {
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) handleReceiptScan(file);
+          e.target.value = "";
         }}
       />
       <Button

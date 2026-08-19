@@ -12,8 +12,11 @@ export default async function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <nav className="app-container flex h-20 items-center justify-between">
-        <Link href="/" className="flex items-center" aria-label="Welth home">
-          <Image src="/logo.png" alt="Welth" width={160} height={48} className="h-10 w-auto object-contain dark:brightness-0 dark:invert" priority />
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Welth home">
+          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-border/70">
+            <Image src="/logo-sm.png" alt="" width={32} height={32} className="h-full w-full object-contain" priority />
+          </span>
+          <span className="text-xl font-extrabold tracking-[-0.04em] text-foreground">Welth</span>
         </Link>
 
         <div className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">

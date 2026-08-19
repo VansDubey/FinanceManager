@@ -21,7 +21,6 @@ export function Footer() {
           <span className="block text-muted-foreground">Terms</span>
         </div>
       </div>
-      <div className="app-container border-t border-border/60 py-5 text-sm text-muted-foreground">© {new Date().getFullYear()} Welth. Built for better financial decisions.</div>
     </footer>
   );
 }
