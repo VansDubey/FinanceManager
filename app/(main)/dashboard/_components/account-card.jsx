@@ -1,85 +1,30 @@
 "use client";
 
-import { ArrowUpRight, ArrowDownRight, CreditCard } from "lucide-react";
+import { useEffect } from "react";
+import Link from "next/link";
+import { ArrowRight, Building2, Landmark } from "lucide-react";
+import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { useEffect } from "react";
+import { Card } from "@/components/ui/card";
 import useFetch from "@/hooks/use-fetch";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import Link from "next/link";
 import { updateDefaultAccount } from "@/actions/account";
-import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
 
 export function AccountCard({ account }) {
-  const { name, type, balance, id, isDefault } = account;
-
-  const {
-    loading: updateDefaultLoading,
-    fn: updateDefaultFn,
-    data: updatedAccount,
-    error,
-  } = useFetch(updateDefaultAccount);
-
-  const handleDefaultChange = async (event) => {
-    event.preventDefault(); // Prevent navigation
-
-    if (isDefault) {
-      toast.warning("You need atleast 1 default account");
-      return; // Don't allow toggling off the default account
-    }
-
-    await updateDefaultFn(id);
-  };
-
-  useEffect(() => {
-    if (updatedAccount?.success) {
-      toast.success("Default account updated successfully");
-    }
-  }, [updatedAccount]);
-
-  useEffect(() => {
-    if (error) {
-      toast.error(error.message || "Failed to update default account");
-    }
-  }, [error]);
-
+  const { name, type, balance, id, isDefault, _count } = account;
+  const { loading, fn: updateDefault, data, error } = useFetch(updateDefaultAccount);
+  const Icon = type === "SAVINGS" ? Landmark : Building2;
+  async function handleDefault(event) { event.preventDefault(); event.stopPropagation(); if (isDefault) return toast.warning("At least one account must remain the default."); await updateDefault(id); }
+  useEffect(() => { if (data?.success) toast.success("Default account updated"); }, [data]);
+  useEffect(() => { if (error) toast.error(error.message || "Could not update the account"); }, [error]);
   return (
-    <Card className="hover:shadow-md transition-shadow group relative">
-      <Link href={`/account/${id}`}>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium capitalize">
-            {name}
-          </CardTitle>
-          <Switch
-            checked={isDefault}
-            onClick={handleDefaultChange}
-            disabled={updateDefaultLoading}
-          />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">
-            ${parseFloat(balance).toFixed(2)}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {type.charAt(0) + type.slice(1).toLowerCase()} Account
-          </p>
-        </CardContent>
-        <CardFooter className="flex justify-between text-sm text-muted-foreground">
-          <div className="flex items-center">
-            <ArrowUpRight className="mr-1 h-4 w-4 text-green-500" />
-            Income
-          </div>
-          <div className="flex items-center">
-            <ArrowDownRight className="mr-1 h-4 w-4 text-red-500" />
-            Expense
-          </div>
-        </CardFooter>
+    <Card className="group relative overflow-hidden hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-sky-500" />
+      <Link href={`/account/${id}`} className="block p-6">
+        <div className="flex items-start justify-between"><span className="rounded-2xl bg-primary/10 p-3 text-primary"><Icon className="h-5 w-5" /></span><div className="flex items-center gap-2" onClick={(event) => event.preventDefault()}>{isDefault && <Badge className="rounded-full bg-primary/10 text-primary hover:bg-primary/10">Default</Badge>}<Switch aria-label={`Make ${name} the default account`} checked={isDefault} onClick={handleDefault} disabled={loading} /></div></div>
+        <p className="mt-6 text-sm font-semibold capitalize text-muted-foreground">{name}</p><p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">{formatCurrency(balance)}</p>
+        <div className="mt-6 flex items-center justify-between border-t pt-4 text-sm"><span className="text-muted-foreground">{type.charAt(0)+type.slice(1).toLowerCase()} · {_count?.transactions || 0} transactions</span><ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1" /></div>
       </Link>
     </Card>
   );

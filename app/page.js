@@ -1,131 +1,40 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import Image from "next/image";
-import {
-  featuresData,
-  howItWorksData,
-  statsData,
-  testimonialsData,
-} from "@/data/landing";
-import HeroSection from "@/components/hero";
 import Link from "next/link";
+import { ArrowRight, CheckCircle2, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { featuresData, howItWorksData } from "@/data/landing";
+import HeroSection from "@/components/hero";
+import { Footer } from "@/components/footer";
+import { Button } from "@/components/ui/button";
 
-const LandingPage = () => {
+export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
+    <div className="overflow-hidden">
       <HeroSection />
 
-      {/* Stats Section */}
-      <section className="py-20 bg-blue-50">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {statsData.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-4xl font-bold text-blue-600 mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-gray-600">{stat.label}</div>
-              </div>
-            ))}
+      <section className="border-y border-border/60 bg-card/70 py-8">
+        <div className="app-container grid grid-cols-2 gap-6 text-center md:grid-cols-4">
+          {[['One view','Across every account'],['Instant','Transaction insights'],['AI-assisted','Receipt capture'],['Always on','Budget monitoring']].map(([value,label]) => <div key={label}><p className="text-xl font-extrabold sm:text-2xl">{value}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">{label}</p></div>)}
+        </div>
+      </section>
+
+      <section id="features" className="scroll-mt-24 py-24 sm:py-32">
+        <div className="app-container">
+          <div className="mx-auto max-w-2xl text-center"><span className="eyebrow">Everything in one place</span><h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">Clarity for every financial decision</h2><p className="mt-5 text-lg text-muted-foreground">Powerful tools without the spreadsheet fatigue or financial jargon.</p></div>
+          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {featuresData.map((feature, index) => <article key={feature.title} className="group rounded-2xl border border-border/70 bg-card p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"><div className="mb-6 inline-flex rounded-2xl bg-primary/10 p-3 text-primary">{feature.icon}</div><p className="mb-2 text-lg font-bold">{feature.title}</p><p className="leading-7 text-muted-foreground">{feature.description}</p><span className="mt-6 inline-flex items-center text-sm font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100">Learn more <ArrowRight className="ml-1 h-4 w-4" /></span></article>)}
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">
-            Everything you need to manage your finances
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuresData.map((feature, index) => (
-              <Card className="p-6" key={index}>
-                <CardContent className="space-y-4 pt-4">
-                  {feature.icon}
-                  <h3 className="text-xl font-semibold">{feature.title}</h3>
-                  <p className="text-gray-600">{feature.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      <section id="how-it-works" className="scroll-mt-24 bg-slate-950 py-24 text-white sm:py-32">
+        <div className="app-container"><div className="max-w-2xl"><span className="eyebrow border-emerald-300/20 text-emerald-300">Simple by design</span><h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">From scattered data to a clear plan</h2></div>
+          <div className="mt-14 grid gap-5 md:grid-cols-3">{howItWorksData.map((step,index) => <div key={step.title} className="relative rounded-2xl border border-white/10 bg-white/[0.04] p-7"><span className="text-5xl font-black text-white/10">0{index+1}</span><div className="my-5 inline-flex rounded-xl bg-emerald-400/10 p-3 text-emerald-300">{step.icon}</div><h3 className="text-xl font-bold">{step.title.replace(/^\d\.\s*/, '')}</h3><p className="mt-3 leading-7 text-slate-400">{step.description}</p></div>)}</div>
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section className="py-20 bg-blue-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-16">How It Works</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            {howItWorksData.map((step, index) => (
-              <div key={index} className="text-center">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  {step.icon}
-                </div>
-                <h3 className="text-xl font-semibold mb-4">{step.title}</h3>
-                <p className="text-gray-600">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <section id="security" className="scroll-mt-24 py-24 sm:py-32"><div className="app-container grid items-center gap-12 lg:grid-cols-2"><div><span className="eyebrow"><ShieldCheck className="mr-2 h-4 w-4" />Security first</span><h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">Your financial life deserves serious protection</h2><p className="mt-5 text-lg leading-8 text-muted-foreground">Authentication, intelligent request protection, and secure server-side data access are built into the experience.</p><div className="mt-8 space-y-4">{['Secure authentication with Clerk','Protected application routes','Server-side database access'].map(item => <p key={item} className="flex items-center gap-3 font-medium"><CheckCircle2 className="text-primary" />{item}</p>)}</div></div><div className="relative mx-auto flex aspect-square w-full max-w-md items-center justify-center rounded-[32px] border bg-card shadow-2xl"><div className="absolute inset-10 rounded-full bg-emerald-500/10 blur-2xl"/><div className="relative rounded-[28px] border border-primary/20 bg-primary/10 p-10 text-primary"><LockKeyhole className="h-24 w-24" /></div></div></div></section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-16">
-            What Our Users Say
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonialsData.map((testimonial, index) => (
-              <Card key={index} className="p-6">
-                <CardContent className="pt-4">
-                  <div className="flex items-center mb-4">
-                    <Image
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                    />
-                    <div className="ml-4">
-                      <div className="font-semibold">{testimonial.name}</div>
-                      <div className="text-sm text-gray-600">
-                        {testimonial.role}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-gray-600">{testimonial.quote}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-blue-600">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Ready to Take Control of Your Finances?
-          </h2>
-          <p className="text-blue-100 mb-8 max-w-2xl mx-auto">
-            Join thousands of users who are already managing their finances
-            smarter with Welth
-          </p>
-          <Link href="/dashboard">
-            <Button
-              size="lg"
-              className="bg-white text-blue-600 hover:bg-blue-50 animate-bounce"
-            >
-              Start Free Trial
-            </Button>
-          </Link>
-        </div>
-      </section>
+      <section className="pb-24 sm:pb-32"><div className="app-container"><div className="relative overflow-hidden rounded-[32px] bg-slate-950 px-6 py-16 text-center text-white sm:px-12"><div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(16,185,129,0.3),transparent_50%)]"/><Sparkles className="relative mx-auto mb-5 text-emerald-300"/><h2 className="relative text-3xl font-extrabold sm:text-5xl">Make your next money move count.</h2><p className="relative mx-auto mt-5 max-w-xl text-slate-300">Start tracking, planning, and building better financial habits today.</p><Button size="lg" asChild className="relative mt-8"><Link href="/dashboard">Open your dashboard <ArrowRight /></Link></Button></div></div></section>
+      <Footer />
     </div>
   );
-};
-
-export default LandingPage;
+}

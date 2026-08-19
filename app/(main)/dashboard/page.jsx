@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { getUserAccounts } from "@/actions/dashboard";
 import { getDashboardData } from "@/actions/dashboard";
 import { getCurrentBudget } from "@/actions/budget";
@@ -8,6 +7,7 @@ import { BudgetProgress } from "./_components/budget-progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus } from "lucide-react";
 import { DashboardOverview } from "./_components/transaction-overview";
+import { FinancialSummary } from "./_components/financial-summary";
 
 export default async function DashboardPage() {
   const [accounts, transactions] = await Promise.all([
@@ -24,26 +24,24 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <FinancialSummary accounts={accounts} transactions={transactions || []} />
       {/* Budget Progress */}
-      <BudgetProgress
-        initialBudget={budgetData?.budget}
-        currentExpenses={budgetData?.currentExpenses || 0}
-      />
+      <div id="insights" className="scroll-mt-28"><BudgetProgress initialBudget={budgetData?.budget} currentExpenses={budgetData?.currentExpenses || 0} /></div>
 
       {/* Dashboard Overview */}
-      <DashboardOverview
+      <div id="activity" className="scroll-mt-28"><DashboardOverview
         accounts={accounts}
         transactions={transactions || []}
-      />
+      /></div>
 
       {/* Accounts Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div id="accounts" className="scroll-mt-28"><div className="mb-4 flex items-end justify-between"><div><h2 className="text-xl font-bold">Your accounts</h2><p className="text-sm text-muted-foreground">Balances and activity across your financial life.</p></div></div><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <CreateAccountDrawer>
-          <Card className="hover:shadow-md transition-shadow cursor-pointer border-dashed">
-            <CardContent className="flex flex-col items-center justify-center text-muted-foreground h-full pt-5">
-              <Plus className="h-10 w-10 mb-2" />
-              <p className="text-sm font-medium">Add New Account</p>
+          <Card className="min-h-56 cursor-pointer border-dashed border-primary/30 bg-primary/[0.03] hover:-translate-y-1 hover:bg-primary/[0.06] hover:shadow-lg">
+            <CardContent className="flex h-full flex-col items-center justify-center pt-6 text-center text-muted-foreground">
+              <span className="mb-4 rounded-2xl bg-primary/10 p-3 text-primary"><Plus className="h-6 w-6" /></span>
+              <p className="font-semibold text-foreground">Add a new account</p><p className="mt-1 max-w-44 text-xs">Connect another place where you keep or spend money.</p>
             </CardContent>
           </Card>
         </CreateAccountDrawer>
@@ -51,7 +49,7 @@ export default async function DashboardPage() {
           accounts?.map((account) => (
             <AccountCard key={account.id} account={account} />
           ))}
-      </div>
+      </div></div>
     </div>
   );
 }

@@ -14,9 +14,11 @@ export default async function AddTransactionPage({ searchParams }) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-5">
-      <div className="flex justify-center md:justify-normal mb-8">
-        <h1 className="text-5xl gradient-title ">Add Transaction</h1>
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-8">
+        <p className="eyebrow">Money activity</p>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{editId ? "Edit transaction" : "Add a transaction"}</h1>
+        <p className="mt-2 text-muted-foreground">Keep your financial picture accurate with a few quick details.</p>
       </div>
       <AddTransactionForm
         accounts={accounts}

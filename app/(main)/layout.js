@@ -1,7 +1,10 @@
-import React from "react";
+import { AppSidebar } from "@/components/app-sidebar";
 
-const MainLayout = ({ children }) => {
-  return <div className="container mx-auto my-32">{children}</div>;
-};
-
-export default MainLayout;
+export default function MainLayout({ children }) {
+  return (
+    <div className="app-container flex items-start gap-6 pb-28 pt-28 lg:pb-12">
+      <AppSidebar />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}

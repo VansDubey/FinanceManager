@@ -16,6 +16,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateBudget } from "@/actions/budget";
+import { formatCurrency } from "@/lib/format";
 
 export function BudgetProgress({ initialBudget, currentExpenses }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -64,11 +65,11 @@ export function BudgetProgress({ initialBudget, currentExpenses }) {
   }, [error]);
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="flex-1">
           <CardTitle className="text-sm font-medium">
-            Monthly Budget (Default Account)
+            Monthly budget
           </CardTitle>
           <div className="flex items-center gap-2 mt-1">
             {isEditing ? (
@@ -103,9 +104,7 @@ export function BudgetProgress({ initialBudget, currentExpenses }) {
               <>
                 <CardDescription>
                   {initialBudget
-                    ? `$${currentExpenses.toFixed(
-                        2
-                      )} of $${initialBudget.amount.toFixed(2)} spent`
+                    ? `${formatCurrency(currentExpenses)} of ${formatCurrency(initialBudget.amount)} spent`
                     : "No budget set"}
                 </CardDescription>
                 <Button
@@ -124,7 +123,7 @@ export function BudgetProgress({ initialBudget, currentExpenses }) {
       <CardContent>
         {initialBudget && (
           <div className="space-y-2">
-            <Progress
+            <Progress className="h-3"
               value={percentUsed}
               extraStyles={`${
                 // add to Progress component
@@ -136,7 +135,7 @@ export function BudgetProgress({ initialBudget, currentExpenses }) {
               }`}
             />
             <p className="text-xs text-muted-foreground text-right">
-              {percentUsed.toFixed(1)}% used
+              {percentUsed.toFixed(1)}% used · {formatCurrency(Math.max(0, Number(initialBudget.amount) - currentExpenses))} remaining
             </p>
           </div>
         )}
