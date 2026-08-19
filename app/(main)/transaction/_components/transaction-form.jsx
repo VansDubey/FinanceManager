@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon, Loader2 } from "lucide-react";
@@ -94,19 +94,18 @@ export function AddTransactionForm({
     }
   };
 
-  const handleScanComplete = (scannedData) => {
+  const handleScanComplete = useCallback((scannedData) => {
     if (scannedData) {
-      setValue("amount", scannedData.amount.toString());
-      setValue("date", new Date(scannedData.date));
+      setValue("amount", scannedData.amount.toString(), { shouldValidate: true });
+      setValue("date", new Date(scannedData.date), { shouldValidate: true });
       if (scannedData.description) {
-        setValue("description", scannedData.description);
+        setValue("description", scannedData.description, { shouldValidate: true });
       }
       if (scannedData.category) {
-        setValue("category", scannedData.category);
+        setValue("category", scannedData.category, { shouldValidate: true });
       }
-      toast.success("Receipt scanned successfully");
     }
-  };
+  }, [setValue]);
 
   useEffect(() => {
     if (transactionResult?.success && !transactionLoading) {

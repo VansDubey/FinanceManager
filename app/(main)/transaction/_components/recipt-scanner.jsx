@@ -9,6 +9,7 @@ import { scanReceipt } from "@/actions/transaction";
 
 export function ReceiptScanner({ onScanComplete }) {
   const fileInputRef = useRef(null);
+  const appliedResultRef = useRef(null);
 
   const {
     loading: scanReceiptLoading,
@@ -26,8 +27,17 @@ export function ReceiptScanner({ onScanComplete }) {
   };
 
   useEffect(() => {
-    if (scannedData && !scanReceiptLoading) {
-      onScanComplete(scannedData);
+    if (
+      scannedData &&
+      !scanReceiptLoading &&
+      appliedResultRef.current !== scannedData
+    ) {
+      appliedResultRef.current = scannedData;
+      if (!scannedData.success) {
+        toast.error(scannedData.error || "Failed to scan receipt");
+        return;
+      }
+      onScanComplete(scannedData.data);
       toast.success("Receipt scanned successfully");
     }
   }, [onScanComplete, scanReceiptLoading, scannedData]);

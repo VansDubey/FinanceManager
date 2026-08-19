@@ -3,11 +3,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import aj from "@/lib/arcjet";
 import { request } from "@arcjet/next";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const serializeAmount = (obj) => ({
   ...obj,
@@ -234,12 +231,10 @@ export async function scanReceipt(file) {
       throw new Error("GEMINI_API_KEY is not configured");
     }
 
-    const model = genAI.getGenerativeModel({
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-      generationConfig: {
-        responseMimeType: "application/json",
-      },
-    });
+    const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash").replace(
+      /^models\//,
+      ""
+    );
 
     // Convert File to ArrayBuffer
     const arrayBuffer = await file.arrayBuffer();
@@ -266,18 +261,51 @@ export async function scanReceipt(file) {
       If it is not a receipt, return an empty object.
     `;
 
-    const result = await model.generateContent([
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
-        inlineData: {
-          data: base64String,
-          mimeType: file.type,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
         },
-      },
-      prompt,
-    ]);
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                {
+                  inlineData: {
+                    data: base64String,
+                    mimeType: file.type || "image/jpeg",
+                  },
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.1,
+          },
+        }),
+      }
+    );
 
-    const response = await result.response;
-    const text = response.text();
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => null);
+      const apiMessage = errorBody?.error?.message;
+      const apiError = new Error(
+        apiMessage || `Gemini request failed with status ${response.status}`
+      );
+      apiError.status = response.status;
+      throw apiError;
+    }
+
+    const result = await response.json();
+    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+      throw new Error("Gemini did not return receipt data");
+    }
     const cleanedText = text.replace(/```(?:json)?\n?/g, "").replace(/```/g, "").trim();
 
     try {
@@ -293,11 +321,15 @@ export async function scanReceipt(file) {
       }
 
       return {
-        amount,
-        date,
-        description: data.description || data.merchantName || "Receipt purchase",
-        category: data.category,
-        merchantName: data.merchantName || "",
+        success: true,
+        data: {
+          amount,
+          date,
+          description:
+            data.description || data.merchantName || "Receipt purchase",
+          category: data.category,
+          merchantName: data.merchantName || "",
+        },
       };
     } catch (parseError) {
       console.error("Error parsing JSON response:", parseError);
@@ -305,10 +337,19 @@ export async function scanReceipt(file) {
     }
   } catch (error) {
     console.error("Error scanning receipt:", error);
-    if (error?.status === 404) {
-      throw new Error("The configured Gemini model is unavailable. Set GEMINI_MODEL to a supported model.");
+    let message = error?.message || "Failed to scan receipt";
+    if (error?.status === 400) {
+      message = "Gemini could not process this image. Try a clear JPEG, PNG, or WebP receipt.";
+    } else if (error?.status === 403) {
+      message = "The Gemini API key is not permitted to scan images.";
+    } else if (error?.status === 404) {
+      message = "The configured Gemini model is unavailable. Set GEMINI_MODEL to a supported model.";
+    } else if (error?.status === 429) {
+      message = "Gemini quota has been reached. Please wait and try again.";
+    } else if (error?.status >= 500) {
+      message = "Gemini is temporarily unavailable. Please try again shortly.";
     }
-    throw new Error(error?.message || "Failed to scan receipt");
+    return { success: false, error: message };
   }
 }
 

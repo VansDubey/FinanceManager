@@ -63,9 +63,39 @@ NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/onboarding
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/onboarding
 
 GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash
 RESEND_API_KEY=
+EMAIL_FROM="Welth <onboarding@resend.dev>"
+EMAIL_REPLY_TO=
+
+# Use INNGEST_DEV=1 with the local Inngest Dev Server.
+INNGEST_DEV=1
+# Required when the deployed app is connected to Inngest Cloud.
+INNGEST_EVENT_KEY=
+INNGEST_SIGNING_KEY=
+
+NEXT_PUBLIC_CURRENCY=USD
 ARCJET_KEY=
 ```
+
+### Email delivery
+
+Email is delivered by Resend from the address in `EMAIL_FROM`. The default
+`onboarding@resend.dev` sender is suitable for development and can normally
+send only to the email address associated with the Resend account. Verify a
+domain in Resend and set `EMAIL_FROM` to an address on that domain before
+sending to application users.
+
+Monthly reports and budget alerts run as Inngest functions exposed at
+`/api/inngest`. For local testing, start the application and then run:
+
+```bash
+npx inngest-cli@latest dev -u http://localhost:3000/api/inngest
+```
+
+Open `http://localhost:8288`, select a function, and use **Invoke** to test it.
+For production, sync the deployed `/api/inngest` endpoint with Inngest Cloud
+and configure `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`.
 
 ## Project Structure
 
@@ -89,4 +119,3 @@ Then open `http://localhost:3000` in your browser.
 - Use PostgreSQL as the datasource for Prisma.
 - Clerk requires valid publishable and secret keys for authentication.
 - Inngest functions are exposed via the `app/api/inngest/route.js` route.
-
