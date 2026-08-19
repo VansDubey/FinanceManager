@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Play, Sparkles, TrendingDown, WalletCards } from "lucide-react";
+import { ArrowRight, Check, Sparkles, TrendingDown, WalletCards } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function HeroSection() {
@@ -17,9 +17,8 @@ export default function HeroSection() {
           Understand your money. <span className="gradient-title">Build a better future.</span>
         </h1>
         <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">Track every account, uncover spending patterns, and get intelligent insights that turn your financial data into confident decisions.</p>
-        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-9 flex justify-center">
           <Button size="lg" asChild><Link href="/dashboard">Start for free <ArrowRight /></Link></Button>
-          <Button size="lg" variant="outline" asChild><a href="#product-preview"><Play className="fill-current" /> See how it works</a></Button>
         </div>
         <div className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           {['Free to start', 'Secure by design', 'No credit card'].map((item) => <span key={item} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-emerald-500" />{item}</span>)}

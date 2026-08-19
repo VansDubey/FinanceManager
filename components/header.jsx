@@ -4,11 +4,8 @@ import Image from "next/image";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { checkUser } from "@/lib/checkUser";
 
-export default async function Header() {
-  await checkUser();
-
+export default function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <nav className="app-container flex h-20 items-center justify-between">

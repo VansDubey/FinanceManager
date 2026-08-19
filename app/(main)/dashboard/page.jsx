@@ -1,6 +1,4 @@
-import { getUserAccounts } from "@/actions/dashboard";
-import { getDashboardData } from "@/actions/dashboard";
-import { getCurrentBudget } from "@/actions/budget";
+import { getFinancialSnapshot } from "@/actions/dashboard";
 import { AccountCard } from "./_components/account-card";
 import { CreateAccountDrawer } from "@/components/create-account-drawer";
 import { BudgetProgress } from "./_components/budget-progress";
@@ -10,18 +8,7 @@ import { DashboardOverview } from "./_components/transaction-overview";
 import { FinancialSummary } from "./_components/financial-summary";
 
 export default async function DashboardPage() {
-  const [accounts, transactions] = await Promise.all([
-    getUserAccounts(),
-    getDashboardData(),
-  ]);
-
-  const defaultAccount = accounts?.find((account) => account.isDefault);
-
-  // Get budget for default account
-  let budgetData = null;
-  if (defaultAccount) {
-    budgetData = await getCurrentBudget(defaultAccount.id);
-  }
+  const { accounts, transactions, budgetData } = await getFinancialSnapshot();
 
   return (
     <div className="space-y-6">

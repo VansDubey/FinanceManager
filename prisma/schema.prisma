@@ -36,6 +36,8 @@ model Account {
   updatedAt    DateTime      @updatedAt
 
   @@index([userId])
+  @@index([userId, isDefault])
+  @@index([userId, createdAt(sort: Desc)])
   @@map("accounts")
 }
 
@@ -61,6 +63,10 @@ model Transaction {
 
   @@index([userId])
   @@index([accountId])
+  @@index([userId, date(sort: Desc)])
+  @@index([userId, type, date])
+  @@index([accountId, type, date])
+  @@index([isRecurring, status, nextRecurringDate])
   @@map("transactions")
 }
 

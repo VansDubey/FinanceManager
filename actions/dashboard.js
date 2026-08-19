@@ -154,3 +154,65 @@ export async function getDashboardData() {
 
   return transactions.map(serializeTransaction);
 }
+
+// Fetch all data shared by the dashboard and insights pages while resolving
+// the authenticated database user only once. Restrict transaction history to
+// the current and previous month, plus recurring items used by forecasts.
+export async function getFinancialSnapshot() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const user = await db.user.findUnique({
+    where: { clerkUserId: userId },
+    select: { id: true },
+  });
+  if (!user) throw new Error("User not found");
+
+  const now = new Date();
+  const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const [accounts, transactions, budget] = await Promise.all([
+    db.account.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      include: { _count: { select: { transactions: true } } },
+    }),
+    db.transaction.findMany({
+      where: {
+        userId: user.id,
+        OR: [{ date: { gte: previousMonthStart } }, { isRecurring: true }],
+      },
+      orderBy: { date: "desc" },
+    }),
+    db.budget.findUnique({ where: { userId: user.id } }),
+  ]);
+
+  const serializedAccounts = accounts.map(serializeTransaction);
+  const serializedTransactions = transactions.map(serializeTransaction);
+  const defaultAccount = serializedAccounts.find((account) => account.isDefault);
+  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const currentExpenses = defaultAccount
+    ? serializedTransactions
+        .filter((transaction) => {
+          const date = new Date(transaction.date);
+          return (
+            transaction.accountId === defaultAccount.id &&
+            transaction.type === "EXPENSE" &&
+            date >= currentMonthStart &&
+            date < nextMonthStart
+          );
+        })
+        .reduce((total, transaction) => total + Number(transaction.amount), 0)
+    : 0;
+
+  return {
+    accounts: serializedAccounts,
+    transactions: serializedTransactions,
+    budgetData: {
+      budget: budget
+        ? { ...budget, amount: budget.amount.toNumber() }
+        : null,
+      currentExpenses,
+    },
+  };
+}
